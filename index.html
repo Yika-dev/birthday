@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<!-- Telefonda düzgün görünmesi için bu satır şart, silme -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mumları üfle</title>
+
+<style>
+  /* ============================================================
+     RENKLER
+     Gece zemini, pembe-krem pasta, sıcak mum ışığı.
+     Değiştirmek istersen sadece buraya bak.
+     ============================================================ */
+  :root {
+    --gece-1: #2a1a4a;        /* gece zeminin ortası */
+    --gece-2: #07040f;        /* gece zeminin kenarları */
+    --yazi-acik: #fff7e6;     /* gece üstündeki yazılar */
+    --kagit: #fff8ef;         /* mesaj kartının rengi */
+    --murekkep: #3b2230;      /* kart üstündeki yazı */
+    --vurgu: #e8749a;         /* kart vurgusu ve butonlar */
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 45%, var(--gece-1), var(--gece-2) 78%);
+    font-family: Georgia, "Times New Roman", serif;
+    overflow: hidden;
+  }
+
+  /* ---------- Gece yıldızları ---------- */
+  #yildizlar { position: fixed; inset: 0; z-index: 0; }
+  .yildiz {
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+    animation: parilda 3s ease-in-out infinite;
+  }
+  @keyframes parilda {
+    0%, 100% { opacity: 0.15; }
+    50%      { opacity: 0.9; }
+  }
+
+  /* Mumlar sönünce "ışık açılır": sıcak bir renk ekranı kaplar */
+  #sabah {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: radial-gradient(circle at 50% 40%, #ffd9a8, #ff9aa8 55%, #7b5ea7 100%);
+    opacity: 0;
+    transition: opacity 1.6s ease;
+  }
+  #sabah.acik { opacity: 1; }
+
+  /* ---------- Sahne: yazı + pasta + butonlar ---------- */
+  #sahne {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  #ipucu {
+    max-width: 300px;
+    margin-bottom: 46px;
+    text-align: center;
+    font-size: 1.25rem;
+    font-style: italic;
+    line-height: 1.4;
+    color: var(--yazi-acik);
+    transition: color 1s ease;
+  }
+  #sahne.isik-acik #ipucu { color: #4a2540; }
+
+  /* ---------- PASTA ---------- */
+  #pasta {
+    position: relative;
+    width: 240px;
+    height: 250px;
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  #pasta.git { opacity: 0; transform: translateY(50px) scale(0.9); }
+
+  /* Mumların etrafındaki sıcak ışık */
+  #parilti {
+    position: absolute;
+    left: -60px;
+    top: -40px;
+    width: 360px;
+    height: 270px;
+    background: radial-gradient(ellipse at 50% 35%, rgba(255,190,90,.55), rgba(255,190,90,0) 65%);
+    opacity: 1;
+    transition: opacity 1.2s ease;
+    animation: nabiz 1.8s ease-in-out infinite;
+  }
+  #parilti.sondu { opacity: 0; animation: none; }
+  @keyframes nabiz {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.04); }
+  }
+
+  /* Tabak */
+  .tabak {
+    position: absolute;
+    bottom: 0;
+    left: -20px;
+    width: 280px;
+    height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(#f7f7fa, #c4c4cf);
+    box-shadow: 0 10px 16px rgba(0,0,0,.45);
+  }
+
+  /* Alt kat (çikolatalı) */
+  .alt {
+    position: absolute;
+    bottom: 12px;
+    left: 0;
+    width: 240px;
+    height: 82px;
+    background: linear-gradient(90deg, #5a3320, #7b4a2e 50%, #5a3320);
+    border-radius: 10px 10px 8px 8px;
+  }
+  /* Üst kat (çilekli krema) */
+  .ust {
+    position: absolute;
+    bottom: 94px;
+    left: 40px;
+    width: 160px;
+    height: 70px;
+    background: linear-gradient(90deg, #f7a8c4, #ffc9dc 50%, #f7a8c4);
+    border-radius: 10px 10px 4px 4px;
+  }
+
+  /* Katların üstündeki beyaz krema ve damlaları */
+  .krema {
+    position: absolute;
+    top: -6px;
+    left: 0;
+    width: 100%;
+    height: 20px;
+    background: #fff;
+    border-radius: 12px 12px 0 0;
+  }
+  .krema::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 12px;
+    background: radial-gradient(circle at 10px 0, #fff 10px, transparent 11px) 0 0 / 20px 12px repeat-x;
+  }
+  .alt .krema { background: #fff3e4; }
+  .alt .krema::after {
+    background: radial-gradient(circle at 12px 0, #fff3e4 11px, transparent 12px) 0 0 / 24px 14px repeat-x;
+  }
+
+  /* Pastanın üzerindeki yazı */
+  .pasta-yazi {
+    position: absolute;
+    top: 24px;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    color: #fff3e4;
+    line-height: 1.3;
+  }
+  .pasta-yazi .satir1 { font-size: 0.95rem; font-style: italic; opacity: 0.9; }
+  .pasta-yazi .satir2 { font-size: 1.2rem; font-weight: bold; letter-spacing: 1px; }
+
+  /* Kirazlar */
+  .kiraz {
+    position: absolute;
+    top: -14px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ff9a9a, #d11a2a 70%);
+    box-shadow: 0 2px 3px rgba(0,0,0,.3);
+    z-index: 2;
+  }
+
+  /* ---------- MUMLAR ---------- */
+  #mumlar {
+    position: absolute;
+    left: 40px;
+    bottom: 166px;
+    width: 160px;
+    height: 40px;
+    display: flex;
+    justify-content: space-evenly;
+    align-items: flex-end;
+  }
+  .mum {
+    position: relative;
+    width: 9px;
+    height: 34px;
+    border-radius: 2px;
+  }
+  /* Fitil */
+  .mum::before {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: 50%;
+    width: 2px;
+    height: 6px;
+    margin-left: -1px;
+    background: #3b2a20;
+  }
+  /* Alevin dış kutusu: rüzgarda yan yatar */
+  .alev-kap {
+    position: absolute;
+    bottom: calc(100% + 3px);
+    left: 50%;
+    width: 12px;
+    height: 22px;
+    margin-left: -6px;
+    transform-origin: bottom center;
+    transition: opacity 0.3s ease, transform 0.08s linear;
+  }
+  /* Alevin kendisi: titrer */
+  .alev {
+    width: 100%;
+    height: 100%;
+    border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+    background: radial-gradient(ellipse at 50% 75%, #fff7c2 0, #ffd34d 40%, #ff8a1f 80%, transparent 100%);
+    box-shadow: 0 0 12px 4px rgba(255,170,60,.6);
+    transform-origin: bottom center;
+    animation: titre 0.18s ease-in-out infinite alternate;
+  }
+  @keyframes titre {
+    from { transform: scale(1, 1) rotate(-3deg); }
+    to   { transform: scale(0.9, 1.1) rotate(3deg); }
+  }
+  .mum.sondu .alev-kap { opacity: 0; transform: scale(0.1) !important; }
+
+  /* Mum sönünce çıkan duman */
+  .duman {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    margin-left: -5px;
+    border-radius: 50%;
+    background: rgba(225,225,235,.55);
+    filter: blur(3px);
+    pointer-events: none;
+    animation: yuksel 1.7s ease-out forwards;
+  }
+  @keyframes yuksel {
+    from { opacity: 0.7; transform: translate(0, 0) scale(0.5); }
+    to   { opacity: 0;   transform: translate(8px, -70px) scale(2.4); }
+  }
+
+  /* ---------- BUTONLAR ---------- */
+  #butonlar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-top: 44px;
+    transition: opacity 0.6s ease;
+  }
+  #butonlar.gizle { opacity: 0; pointer-events: none; }
+  #butonlar button {
+    font-family: inherit;
+    font-size: 1rem;
+    padding: 12px 26px;
+    border-radius: 30px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #bUfle {
+    border: none;
+    background: #ffd34d;
+    color: #3b2a20;
+    font-weight: bold;
+    font-size: 1.1rem;
+    padding: 14px 34px;
+    animation: butonNabiz 2s ease-in-out infinite;
+  }
+  @keyframes butonNabiz {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.06); }
+  }
+
+  /* ---------- MESAJ KARTI ---------- */
+  #kart {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 5;
+    width: min(90vw, 390px);
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 34px 26px;
+    background: var(--kagit);
+    color: var(--murekkep);
+    border-radius: 6px;
+    box-shadow: 0 25px 60px rgba(0,0,0,.45);
+    outline: 1px solid var(--vurgu);
+    outline-offset: -10px;
+    text-align: center;
+    opacity: 0;
+    transform: translate(-50%, -40%) scale(0.85);
+    pointer-events: none;
+    transition: all 1s ease;
+  }
+  #kart.goster {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    pointer-events: auto;
+  }
+  #kart h2 {
+    font-size: 1.7rem;
+    font-weight: normal;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  #kart .cizgi {
+    color: var(--vurgu);
+    letter-spacing: 8px;
+    margin-bottom: 18px;
+  }
+  #kart p { font-size: 1.05rem; line-height: 1.7; margin-bottom: 12px; }
+  #kart .imza { margin-top: 18px; font-style: italic; }
+
+  /* Satır satır belirme efekti */
+  .sira {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .sira.gor { opacity: 1; transform: none; }
+
+  /* Konfeti tuvali */
+  #konfeti {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+  }
+</style>
+</head>
+
+<body>
+
+  <div id="yildizlar"></div>
+  <div id="sabah"></div>
+
+  <div id="sahne">
+    <p id="ipucu"></p>
+
+    <!-- Pasta -->
+    <div id="pasta">
+      <div id="parilti"></div>
+      <div id="mumlar"></div>
+
+      <div class="ust"><div class="krema"></div></div>
+      <div class="alt">
+        <div class="krema"></div>
+        <div class="kiraz" style="left:10px"></div>
+        <div class="kiraz" style="left:24px; top:-12px"></div>
+        <div class="kiraz" style="right:10px"></div>
+        <div class="kiraz" style="right:24px; top:-12px"></div>
+        <div class="pasta-yazi">
+          <div class="satir1" id="satir1"></div>
+          <div class="satir2" id="satir2"></div>
+        </div>
+      </div>
+      <div class="tabak"></div>
+    </div>
+
+    <!-- Butonlar -->
+    <div id="butonlar">
+      <button id="bUfle"></button>
+    </div>
+  </div>
+
+  <!-- Mumlar sönünce çıkan mesaj -->
+  <div id="kart">
+    <h2 class="sira" id="mesajbaslik"></h2>
+    <div class="cizgi sira">✦ ✦ ✦</div>
+    <div id="mesaj"></div>
+    <p class="imza sira" id="imza"></p>
+  </div>
+
+  <canvas id="konfeti"></canvas>
+
+<script>
+
+  const AYARLAR = {
+
+    isim: "Abla",
+
+    
+    pastaYazisi: "İyi ki doğdun",
+
+    // Pastadaki mum sayısı (1 ile 9 arası)
+    mumSayisi: 5,
+
+    // Ekrandaki yazılar
+    ipucu: "Bir dilek tut, sonra mumları üfle",
+    dilekYazi: "Dileğin kabul oldu",
+    butonYazi: "Mumları üfle",
+
+    // Mumlar sönünce çıkan mesajın başlığı
+    // {isim} yazan yer yukarıdaki isimle otomatik değişir
+    mesajBaslik: "İyi ki doğdun {isim}",
+
+    // Asıl mesajın. Her satır ayrı bir paragraf olur.
+    // Burası en önemli yer, kendi cümlelerinle doldur.
+    mesaj: [
+      "",
+      "Allah nicelerine sağlıkla mutlulukla bol parayla ulaştırsın."
+    ],
+
+    // Mesajın altındaki imza
+    imza: "BEN",
+
+    // Mumların renkleri (sırayla tekrar eder)
+    mumRenkleri: ["#ff6b8b", "#ffd34d"],
+
+    // Konfeti renkleri
+    konfetiRenkleri: ["#ff6b8b", "#ffd34d", "#5ec8ff", "#8be28b", "#c39bff", "#ffffff"]
+  };
+
+
+
+  // HTML'deki elemanları isimleriyle yakalıyoruz
+  const sahne    = document.getElementById("sahne");
+  const pasta    = document.getElementById("pasta");
+  const parilti  = document.getElementById("parilti");
+  const sabah    = document.getElementById("sabah");
+  const ipucuEl  = document.getElementById("ipucu");
+  const butonlar = document.getElementById("butonlar");
+  const bUfle    = document.getElementById("bUfle");
+  const kart     = document.getElementById("kart");
+  const tuval    = document.getElementById("konfeti");
+  const ctx      = tuval.getContext("2d");
+
+  // Yazıları yerleştiriyoruz
+  ipucuEl.textContent = AYARLAR.ipucu;
+  bUfle.textContent = AYARLAR.butonYazi;
+  document.getElementById("satir1").textContent = AYARLAR.pastaYazisi;
+  document.getElementById("satir2").textContent = AYARLAR.isim;
+  document.getElementById("mesajbaslik").textContent =
+    AYARLAR.mesajBaslik.replace("{isim}", AYARLAR.isim);
+  document.getElementById("imza").textContent = AYARLAR.imza;
+  document.title = "Napion bea";
+
+  // Mesaj paragraflarını oluşturuyoruz
+  const mesajKutusu = document.getElementById("mesaj");
+  AYARLAR.mesaj.forEach(function (satir) {
+    const p = document.createElement("p");
+    p.className = "sira";
+    p.textContent = satir;
+    mesajKutusu.appendChild(p);
+  });
+
+  // ---------- GECE YILDIZLARI ----------
+  const yildizAlani = document.getElementById("yildizlar");
+  for (let i = 0; i < 45; i++) {
+    const y = document.createElement("div");
+    y.className = "yildiz";
+    const boyut = Math.random() * 2.5 + 1;
+    y.style.width = boyut + "px";
+    y.style.height = boyut + "px";
+    y.style.left = Math.random() * 100 + "%";
+    y.style.top = Math.random() * 100 + "%";
+    y.style.animationDelay = Math.random() * 3 + "s";
+    y.style.animationDuration = (2 + Math.random() * 3) + "s";
+    yildizAlani.appendChild(y);
+  }
+
+  // ---------- MUMLARI OLUŞTUR ----------
+  const mumAlani = document.getElementById("mumlar");
+  const mumlar = [];       // tüm mumlar
+  const alevKaplar = [];   // alevlerin dış kutuları (rüzgarda eğmek için)
+
+  const mumSayisi = Math.max(1, Math.min(9, AYARLAR.mumSayisi));
+  for (let i = 0; i < mumSayisi; i++) {
+    const renk = AYARLAR.mumRenkleri[i % AYARLAR.mumRenkleri.length];
+    const mum = document.createElement("div");
+    mum.className = "mum";
+    // Çizgili mum deseni
+    mum.style.background =
+      "repeating-linear-gradient(45deg, " + renk + " 0 5px, #fff 5px 10px)";
+
+    const kap = document.createElement("div");
+    kap.className = "alev-kap";
+    const alev = document.createElement("div");
+    alev.className = "alev";
+    // Her alev biraz farklı titresin
+    alev.style.animationDuration = (0.14 + Math.random() * 0.12) + "s";
+    alev.style.animationDelay = (Math.random() * 0.2) + "s";
+    kap.appendChild(alev);
+    mum.appendChild(kap);
+
+    mumAlani.appendChild(mum);
+    mumlar.push(mum);
+    alevKaplar.push(kap);
+  }
+
+  // ---------- KONFETİ ----------
+  let parcalar = [];
+
+  function boyutla() {
+    tuval.width = window.innerWidth;
+    tuval.height = window.innerHeight;
+  }
+  boyutla();
+  window.addEventListener("resize", boyutla);
+
+  // adet: kaç parça, x ve y: nereden fırlayacak (verilmezse ekranın ortası)
+  function konfetiPatlat(adet, x, y) {
+    for (let i = 0; i < adet; i++) {
+      parcalar.push({
+        x: x !== undefined ? x : tuval.width / 2,
+        y: y !== undefined ? y : tuval.height / 2,
+        hizX: (Math.random() - 0.5) * 15,
+        hizY: Math.random() * -16 - 4,
+        boyut: Math.random() * 6 + 4,
+        yuvarlak: Math.random() < 0.3,
+        renk: AYARLAR.konfetiRenkleri[
+          Math.floor(Math.random() * AYARLAR.konfetiRenkleri.length)
+        ],
+        aci: Math.random() * 6,
+        donus: (Math.random() - 0.5) * 0.25
+      });
+    }
+  }
+
+  function ciz() {
+    ctx.clearRect(0, 0, tuval.width, tuval.height);
+    parcalar.forEach(function (p) {
+      p.hizY += 0.18;
+      p.hizX *= 0.99;
+      p.x += p.hizX;
+      p.y += p.hizY;
+      p.aci += p.donus;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.aci);
+      ctx.fillStyle = p.renk;
+      if (p.yuvarlak) {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.boyut / 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.boyut / 2, -p.boyut / 4, p.boyut, p.boyut / 2);
+      }
+      ctx.restore();
+    });
+    parcalar = parcalar.filter(function (p) { return p.y < tuval.height + 20; });
+    requestAnimationFrame(ciz);
+  }
+  ciz();
+
+  // ---------- MUMLARI SÖNDÜR ----------
+  let sonduMu = false;     // mumlar söndü mü (iki kez çalışmasın diye)
+
+  function sondur() {
+    if (sonduMu) return;
+    sonduMu = true;
+
+    // Buton kaybolur, alevler üflenmiş gibi bir an yana yatar
+    butonlar.classList.add("gizle");
+    alevKaplar.forEach(function (k) { k.style.transform = "rotate(26deg) scaleY(0.7)"; });
+
+    // Mumlar tek tek söner, her birinden bir duman çıkar
+    mumlar.forEach(function (mum, i) {
+      setTimeout(function () {
+        mum.classList.add("sondu");
+        const d = document.createElement("div");
+        d.className = "duman";
+        mum.appendChild(d);
+        setTimeout(function () { d.remove(); }, 1800);
+      }, i * 150);
+    });
+
+    // Hepsi söndükten sonra büyük an
+    const hepsiSondu = mumlar.length * 150 + 600;
+    setTimeout(function () {
+      parilti.classList.add("sondu");                 // mum ışığı gider
+      sabah.classList.add("acik");                    // oda aydınlanır
+      sahne.classList.add("isik-acik");
+      ipucuEl.textContent = AYARLAR.dilekYazi;
+
+      // Pastanın tepesinden konfeti patlar
+      const r = pasta.getBoundingClientRect();
+      konfetiPatlat(170, r.left + r.width / 2, r.top + 40);
+    }, hepsiSondu);
+
+    // Biraz sonra pasta kaybolur, mesaj kartı gelir
+    setTimeout(function () {
+      pasta.classList.add("git");
+      ipucuEl.style.opacity = 0;
+      kart.classList.add("goster");
+      konfetiPatlat(120);
+
+      // Satırlar tek tek belirir (0.7 saniye arayla)
+      const satirlar = kart.querySelectorAll(".sira");
+      satirlar.forEach(function (el, i) {
+        setTimeout(function () {
+          el.classList.add("gor");
+          el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }, 1000 + i * 700);
+      });
+    }, hepsiSondu + 2400);
+  }
+
+  // ---------- "MUMLARI ÜFLE" BUTONU ----------
+  bUfle.addEventListener("click", sondur);
+</script>
+
+</body>
+</html>
